@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DorukStudio</title>
+<meta name="theme-color" content="#ff5a1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DorukStudio">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday creative tool, playful but exact like a real groovebox
+   IDEA a hardware groovebox: tangerine metal body, coloured pads, an LCD that shows the song
+   PICTURE the song strip: coloured section blocks with the rendered waveform and a moving playhead
+   COLOUR tangerine #ff5a1f body, ink #17110d, white panels, five category colours on pads
+   TYPE Archivo 800 for display, Archivo 400/600 for text
+   LAYOUT laptop: device band on top (screen + transport), choices in two columns below; phone: title, screen, choices, sticky play bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141110);--ink:light-dark(#17110d,#f6efe9);--mute:light-dark(#6b625c,#a99f97);--panel:light-dark(#f4f1ee,#211c19);--line:light-dark(#e4ded8,#352d28);--body:light-dark(#ff5a1f,#d9481a);--lcd:#17110d;--lcdink:#ffe9db;--rap:#ff5a1f;--tr:#e0115f;--pop:#2d5bff;--lat:#f2a900;--chl:#00a19a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+h1,h2{font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.dev{background:var(--body);padding:calc(18px + env(safe-area-inset-top,0px)) max(4vw,16px,env(safe-area-inset-left,0px)) 22px;color:#17110d}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1240px;margin:0 auto 14px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo h1{font-size:clamp(28px,5vw,40px)}
+.logo svg{width:40px;height:40px;flex:none}
+.top p{margin:0;font-weight:600;font-size:14px;max-width:26em;text-align:right}
+@media(max-width:600px){.top{flex-wrap:wrap}.top p{text-align:left;max-width:none;flex-basis:100%}}
+.scr{max-width:1240px;margin:0 auto;background:var(--lcd);border-radius:18px;padding:14px;box-shadow:inset 0 0 0 3px #00000040,0 2px 0 #ffffff60}
+.ri{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:var(--lcdink);flex-wrap:wrap}
+.ri b{font-size:clamp(20px,3.4vw,28px);font-weight:800;letter-spacing:-.01em}
+.ri span{font-size:14px;color:#ffbe9e;font-variant-numeric:tabular-nums}
+.strip{position:relative;height:clamp(150px,26vw,230px);margin-top:10px;border-radius:10px;overflow:hidden;background:#241b16;cursor:pointer;touch-action:manipulation}
+.strip svg{position:absolute;inset:0;width:100%;height:100%}
+.ph{position:absolute;top:0;bottom:0;left:0;width:3px;background:#fff;box-shadow:0 0 0 1px #17110d;transform:translateX(0);will-change:transform;pointer-events:none}
+.msg{position:absolute;inset:auto 0 10px;text-align:center;color:#fff;font-weight:600;font-size:14px;pointer-events:none;text-shadow:0 1px 2px #000}
+.bar{height:6px;border-radius:3px;background:#ffffff22;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#ffbe9e;transition:width .2s}
+.tr{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.big{min-height:52px;padding:0 22px;border-radius:26px;border:0;background:#fff;color:#17110d;font-weight:800;font-size:17px;display:inline-flex;align-items:center;gap:10px;cursor:pointer}
+.big svg{width:22px;height:22px}
+.go{background:#ffe2d3}
+.ghost{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #ffffff55;background:transparent;color:#fff;font-weight:600;cursor:pointer}
+.big:focus-visible,.ghost:focus-visible,.pad:focus-visible,.pill:focus-visible{outline:3px solid #2d5bff;outline-offset:2px}
+.big:active,.ghost:active,.pad:active,.pill:active{transform:translateY(1px)}
+.tm{color:#ffbe9e;font-variant-numeric:tabular-nums;font-size:14px;margin-left:auto}
+</style>
+<header class="dev">
+ <div class="top">
+  <div class="logo">
+   <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 34 15 10l7 11 5-7 11 20z" fill="#17110d"/><path d="M15 10l4 6-4-1-3 3z" fill="#fff"/><path d="M27 14l3 5-3-1-2 2z" fill="#fff"/></svg>
+   <h1>DorukStudio</h1>
+  </div>
+  <p>Tarzı seç, havasını ayarla, tek dokunuşla dinle. Her şey telefonunda üretilir.</p>
+ </div>
+ <div class="scr">
+  <div class="ri"><b id="now">Trap · Tarzın kendisi</b><span id="meta">140 BPM · F minör</span></div>
+  <div class="strip" id="strip" role="slider" aria-label="Şarkıda konum" tabindex="0"><svg id="wave"></svg><div class="ph" id="ph"></div><div class="msg" id="msg">Üret'e dokun, şarkın burada belirsin</div></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="tr">
+   <button class="big go" id="gen"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" fill="currentColor"/></svg>Üret ve çal</button>
+   <button class="big" id="play" disabled><svg viewBox="0 0 24 24" id="pico"><path d="M7 4v16l13-8z" fill="currentColor"/></svg><span id="ptx">Çal</span></button>
+   <button class="ghost" id="vari">Yeni varyasyon</button>
+   <button class="ghost" id="surp">Sürpriz</button>
+   <button class="ghost" id="dl" hidden>İndir</button>
+   <span class="tm" id="tm">0:00 / 0:00</span>
+  </div>
+ </div>
+</header>
+
+<style>
+.main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 110px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px 34px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.sec h2{font-size:22px;margin-bottom:10px;display:flex;align-items:baseline;gap:10px}
+.sec h2 small{font-size:14px;font-weight:600;color:var(--mute);letter-spacing:0}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.tab{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--line);background:transparent;font-weight:600;cursor:pointer;font-size:15px}
+.tab[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.pad{text-align:left;border:0;border-radius:14px;padding:12px 12px 11px;background:var(--panel);cursor:pointer;min-height:84px;display:flex;flex-direction:column;gap:2px;border-bottom:5px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.pad b{font-size:16px;font-weight:800;line-height:1.15}
+.pad span{font-size:13px;color:var(--mute);line-height:1.3}
+.pad[aria-pressed=true]{background:var(--c);color:#fff;border-bottom-color:color-mix(in srgb,var(--c) 70%,#000)}
+.pad[aria-pressed=true] span{color:#ffffffd9}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.pill{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:transparent;cursor:pointer;font-weight:600;font-size:15px}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.seg .pill{padding:0;text-align:center}
+.lvl{display:flex;align-items:center;gap:14px}
+.lvl input{flex:1}
+.lvl output{font-weight:800;min-width:6.5em;text-align:right}
+input[type=range]{appearance:none;-webkit-appearance:none;height:44px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--c,#ff5a1f) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--ink);margin-top:-9px;border:3px solid var(--bg)}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:10px;border-radius:5px;background:var(--c,#ff5a1f)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--ink);border:3px solid var(--bg)}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+.stack{display:grid;gap:22px}
+</style>
+<style>
+.tip{max-width:1240px;margin:14px auto 0;padding:0 max(4vw,16px)}
+.tip div{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:12px 14px;font-size:15px}
+.tip svg{flex:none;width:26px;height:26px}
+.tip button{margin-left:auto;flex:none;min-height:40px;border:0;background:transparent;font-weight:800;cursor:pointer}
+</style>
+<div class="tip" id="tip" hidden><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5" stroke="currentColor" stroke-width="2" fill="none"/><rect x="4" y="11" width="16" height="10" rx="2" stroke="currentColor" stroke-width="2" fill="none"/></svg><span>Uygulama gibi kullanmak için: Safari'de <b>Paylaş</b> → <b>Ana Ekrana Ekle</b>. Sonra internetsiz de çalışır.</span><button id="tipx" aria-label="Kapat">Tamam</button></div></div>
+<main class="main">
+ <div class="stack">
+  <section class="sec">
+   <h2>Tarz <small id="catn">25 tarz, 5 grup</small></h2>
+   <div class="tabs" id="tabs" role="group" aria-label="Tarz grupları"></div>
+   <div class="pads" id="pads"></div>
+   <p class="hint" id="desc"></p>
+  </section>
+ </div>
+ <div class="stack">
+  <section class="sec">
+   <h2>Ruh hali</h2>
+   <div class="row" id="moods"></div>
+  </section>
+  <section class="sec">
+   <h2>Enerji <small id="enx"></small></h2>
+   <div class="seg" id="energy"></div>
+  </section>
+  <section class="sec">
+   <h2>Bas gücü</h2>
+   <div class="lvl"><input type="range" id="bass" min="0" max="5" step="1" value="3" aria-label="Bas gücü"><output id="bassx">Güçlü</output></div>
+  </section>
+  <section class="sec">
+   <h2>Süre</h2>
+   <div class="row" id="lens"></div>
+  </section>
+ </div>
+</main>
+
+<style>
+.det{max-width:1240px;margin:-80px auto 0;padding:0 max(4vw,16px) 120px}
+.det details{border-top:2px solid var(--line);padding-top:14px}
+.det summary{cursor:pointer;font-weight:800;font-size:22px;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}
+.det summary::-webkit-details-marker{display:none}
+.det summary::after{content:"+";margin-left:auto;font-size:28px;font-weight:400}
+.det details[open] summary::after{content:"−"}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 22px;margin-top:10px}
+.f label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.f select{width:100%;min-height:44px;font-size:16px;border-radius:10px;border:2px solid var(--line);background:var(--panel);padding:0 10px}
+.f .lvl output{min-width:3.5em;font-weight:600}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
+.chk input{width:22px;height:22px;accent-color:var(--body)}
+.favs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.fav{display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:22px;overflow:hidden}
+.fav button{min-height:40px;border:0;background:transparent;padding:0 12px;cursor:pointer;font-weight:600}
+.fav button+button{border-left:2px solid var(--line);color:var(--mute)}
+.sticky{position:fixed;left:0;right:0;bottom:0;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--body);display:none;gap:10px;z-index:5;box-shadow:0 -2px 0 #00000022}
+.sticky .big{flex:1;justify-content:center}
+@media(max-width:860px){.sticky{display:flex}.det{padding-bottom:140px}}
+.ft{font-size:13px;color:var(--mute);margin-top:22px}
+</style>
+<section class="det">
+ <details id="detx">
+  <summary>Detaylar <small style="font-size:14px;font-weight:600;color:var(--mute)">hepsi “Otomatik”, istersen değiştir</small></summary>
+  <div class="grid">
+   <div class="f"><label for="d_key">Ton</label><select id="d_key"></select></div>
+   <div class="f"><label for="d_bpm">Tempo</label><div class="lvl"><input type="range" id="d_bpm" min="0" max="140" value="0" aria-label="Tempo"><output id="d_bpmx">Otomatik</output></div></div>
+   <div class="f"><label for="d_kit">Davul kiti</label><select id="d_kit"></select></div>
+   <div class="f"><label for="d_bassT">Bas tipi</label><select id="d_bassT"></select></div>
+   <div class="f"><label for="d_lead">Melodi enstrümanı</label><select id="d_lead"></select></div>
+   <div class="f"><label for="d_ltype">Melodi tipi</label><select id="d_ltype"></select></div>
+   <div class="f"><label for="d_chord">Akor enstrümanı</label><select id="d_chord"></select></div>
+   <div class="f"><label for="d_rev">Reverb</label><select id="d_rev"></select></div>
+   <div class="f"><label for="d_pump">Sidechain pompa</label><select id="d_pump"></select></div>
+  </div>
+  <h2 style="font-size:18px;margin:20px 0 6px">Mikser</h2>
+  <div class="grid" id="mix"></div>
+  <div class="grid" style="margin-top:6px">
+   <label class="chk"><input type="checkbox" id="o_vinyl">Plak cızırtısı</label>
+   <label class="chk"><input type="checkbox" id="o_tape">Boğuk / eski ses</label>
+   <label class="chk"><input type="checkbox" id="o_sweep" checked>Intro'da filtre açılması</label>
+   <label class="chk"><input type="checkbox" id="o_roll" checked>Nakarat öncesi snare rolü</label>
+  </div>
+  <h2 style="font-size:18px;margin:20px 0 6px">Favoriler</h2>
+  <div class="row"><button class="pill" id="favsave">Bu ayarları kaydet</button><button class="pill" id="reset">Detayları sıfırla</button></div>
+  <div class="favs" id="favs"></div>
+  <div class="row" style="margin-top:18px"><button class="pill" id="share">DorukStudio'yu arkadaşına gönder</button></div>
+  <p class="ft">Sesler tamamen telefonunda sentezlenir; hazır ses örneği (sample) kullanılmaz. İndirilen şarkılar 44,1 kHz stereo WAV'dır.</p>
+ </details>
+</section>
+<div class="sticky"><button class="big go" id="gen2">Üret ve çal</button><button class="big" id="play2" disabled>Çal</button></div>
+<audio id="aud" preload="auto" playsinline></audio>
+
+<script>
+{
+const SR = 44100, TAU = Math.PI * 2;
+const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const NTR = ["Do","Do#","Re","Re#","Mi","Fa","Fa#","Sol","Sol#","La","La#","Si"];
+const SCALES = {minor:["minör",[0,2,3,5,7,8,10]],harm:["armonik minör",[0,2,3,5,7,8,11]],phry:["frigyen",[0,1,3,5,7,8,10]],
+ hicaz:["Hicaz",[0,1,4,5,7,8,10]],kurdi:["Kürdi",[0,1,3,5,7,8,10]],nihav:["Nihavent",[0,2,3,5,7,8,11]],
+ dorian:["dorian",[0,2,3,5,7,9,10]],major:["majör",[0,2,4,5,7,9,11]],mixo:["miksolidyen",[0,2,4,5,7,9,10]]};
+const PROGS = {epik:[0,5,3,4],karanlik:[0,5,2,6],melan:[0,3,5,4],rahat:[0,6,5,6],pop:[0,2,5,6],duygu:[5,6,0,0],iki:[0,3,0,3],tek:[0,0,0,0],inis:[0,6,5,4],klasik:[0,4,5,3]};
+const CATS = [["rap","Rap & Hip-hop","--rap"],["tr","Türk","--tr"],["pop","Pop & Elektronik","--pop"],["lat","Latin & Afro","--lat"],["chl","Sakin & Sinematik","--chl"]];
+// K: kick, S: snare yeri, H: hi-hat, P: perküsyon, B: bas, BP: bas ritmi, A: akor, AH: akor vuruşu, L: melodi, LR: melodi ritmi, X: nakarat ekleri
+const ST = {
+ trap:{n:"Trap",c:"rap",d:"Karanlık 808'ler, hızlı hi-hat rolları, zil melodisi.",bpm:140,sw:0,sc:"minor",pr:"epik",kit:"trap",K:"trap",S:"half",H:"trap",P:[],B:"808",BP:"kick",A:"none",AH:"sus",L:"bell",LR:"trap",X:["pad","oct","hat2"],bass:3,loud:-10,br:0},
+ drill:{n:"Drill",c:"rap",d:"Kayan 808, kaymalı snare, triole hi-hat, gergin yaylılar.",bpm:142,sw:0,sc:"phry",pr:"karanlik",kit:"drill",K:"drill",S:"drill",H:"trip",P:[],B:"808",BP:"kick",A:"strings",AH:"sus",L:"piano",LR:"drill",X:["oct","kick"],bass:4,loud:-10,br:-1,glide:.9},
+ phonk:{n:"Phonk",c:"rap",d:"Distorsiyonlu bas, cowbell melodisi, eski kaset tadı.",bpm:130,sw:0,sc:"phry",pr:"tek",kit:"phonk",K:"phonk",S:"half",H:"s16",P:[],B:"808",BP:"kick",A:"none",AH:"sus",L:"cowbell",LR:"phonk",X:["oct","hat2"],bass:5,loud:-9,br:-1,drive:7,tape:1},
+ rage:{n:"Rage",c:"rap",d:"Parlak synth lead, sert 808, yüksek enerji.",bpm:150,sw:0,sc:"minor",pr:"iki",kit:"trap",K:"trap",S:"half",H:"s16",P:[],B:"808",BP:"kick",A:"pad",AH:"sus",L:"lead",LR:"trap",X:["arp","pad"],bass:4,loud:-9,br:1,drive:7},
+ boombap:{n:"Boom Bap",c:"rap",d:"90'lar: vurucu davul, swing, piyano ve plak cızırtısı.",bpm:90,sw:.58,sc:"dorian",pr:"melan",kit:"boombap",K:"boombap",S:"b24",H:"e8",P:[],B:"synth",BP:"kick",A:"none",AH:"sus",L:"piano",LR:"boombap",X:["strings"],bass:2,loud:-11,br:-1,vinyl:1},
+ lofi:{n:"Lo-fi",c:"rap",d:"Yumuşak davul, Rhodes akorları, teyp sallantısı.",bpm:78,sw:.62,sc:"dorian",pr:"rahat",kit:"lofi",K:"lofi",S:"b24",H:"e8",P:[],B:"sub",BP:"kick",A:"rhodes",AH:"lofi",L:"pluck",LR:"lofi",X:["oct"],bass:2,loud:-14,br:-2,vinyl:1,tape:1,sev:1},
+ plugg:{n:"Pluggnb",c:"rap",d:"Tatlı müzik kutusu, 7'li akorlar, yumuşak 808.",bpm:150,sw:0,sc:"major",pr:"duygu",kit:"plugg",K:"plugg",S:"half",H:"e8",P:[],B:"808",BP:"kick",A:"rhodes",AH:"plugg",L:"musicbox",LR:"plugg",X:["pad","oct"],bass:3,loud:-10,br:1,sev:1},
+ oryantal:{n:"Oryantal Trap",c:"tr",d:"Hicaz makamında saz, darbuka ve 808.",bpm:138,sw:0,sc:"hicaz",pr:"tek",kit:"trap",K:"trap",S:"half",H:"trap",P:["darbuka"],B:"808",BP:"kick",A:"strings",AH:"sus",L:"saz",LR:"trap",X:["oct","hat2","pad"],bass:4,loud:-10,br:0},
+ arabesk:{n:"Arabesk Rap",c:"tr",d:"Nihavent yaylılar, ağır boom bap, duygulu.",bpm:92,sw:.54,sc:"nihav",pr:"melan",kit:"boombap",K:"boombap",S:"b24",H:"e8",P:["darbuka"],B:"sub",BP:"kick",A:"strings",AH:"sus",L:"strings",LR:"boombap",X:["oct","pad"],bass:3,loud:-10,br:-1},
+ turkpop:{n:"Türk Pop",c:"tr",d:"Parlak, dans edilir: bağlama, piyano, tef.",bpm:118,sw:0,sc:"kurdi",pr:"klasik",kit:"rnb",K:"pop",S:"b24",H:"e8",P:["tef","darbuka"],B:"synth",BP:"pop8",A:"piano",AH:"pop",L:"saz",LR:"pop",X:["strings","oct"],bass:3,loud:-10,br:1},
+ anadolu:{n:"Anadolu Rock",c:"tr",d:"70'ler psikedelik: elektro saz, org, funk davul.",bpm:108,sw:.55,sc:"kurdi",pr:"iki",kit:"boombap",K:"rock",S:"b24",H:"e8",P:["tef"],B:"synth",BP:"pop8",A:"organ",AH:"sus",L:"saz",LR:"rock",X:["oct","strings"],bass:3,loud:-11,br:0,vinyl:1},
+ pop:{n:"Pop",c:"pop",d:"Temiz davul, piyano akorları, akılda kalan pluck.",bpm:112,sw:0,sc:"major",pr:"klasik",kit:"rnb",K:"pop",S:"b24",H:"e8",P:["shaker"],B:"synth",BP:"pop8",A:"piano",AH:"pop",L:"pluck",LR:"pop",X:["pad","arp"],bass:3,loud:-10,br:1},
+ house:{n:"House",c:"pop",d:"Dört dörtlük kick, offbeat hi-hat, piyano stab'ları.",bpm:124,sw:.53,sc:"minor",pr:"iki",kit:"four",K:"four",S:"b24",H:"off",P:["shaker"],B:"synth",BP:"off8",A:"piano",AH:"house",L:"pluck",LR:"house",X:["pad","arp"],bass:3,loud:-10,br:1,pump:.75},
+ deep:{n:"Deep House",c:"pop",d:"Yumuşak pad, derin sub, gece havası.",bpm:121,sw:.55,sc:"dorian",pr:"rahat",kit:"four",K:"four",S:"b24",H:"off",P:["shaker"],B:"sub",BP:"off8",A:"pad",AH:"sus",L:"rhodes",LR:"house",X:["strings","oct"],bass:3,loud:-11,br:-1,pump:.6,sev:1},
+ techno:{n:"Techno",c:"pop",d:"Hipnotik kick, gürleyen bas, minimal synth.",bpm:130,sw:0,sc:"phry",pr:"tek",kit:"four",K:"four",S:"b24",H:"off",P:[],B:"sub",BP:"roll",A:"none",AH:"sus",L:"lead",LR:"techno",X:["pad","hat2"],bass:4,loud:-9,br:0,pump:.5},
+ synth:{n:"Synthwave",c:"pop",d:"80'ler: arpej, geniş pad, büyük snare.",bpm:100,sw:0,sc:"minor",pr:"pop",kit:"rnb",K:"pop",S:"b24",H:"e8",P:[],B:"synth",BP:"pop8",A:"pad",AH:"sus",L:"lead",LR:"arp",X:["oct","strings"],bass:3,loud:-10,br:1},
+ dnb:{n:"Drum & Bass",c:"pop",d:"174 BPM breakbeat, kalın reese bas.",bpm:174,sw:0,sc:"minor",pr:"karanlik",kit:"boombap",K:"dnb",S:"b24",H:"e8",P:[],B:"reese",BP:"long",A:"pad",AH:"sus",L:"pluck",LR:"dnb",X:["hat2","strings"],bass:4,loud:-9,br:0},
+ reggaeton:{n:"Reggaeton",c:"lat",d:"Dembow ritmi, pluck, conga.",bpm:95,sw:0,sc:"minor",pr:"karanlik",kit:"dembow",K:"dembow",S:"dembow",H:"e8",P:["conga"],B:"synth",BP:"kick",A:"piano",AH:"dembow",L:"pluck",LR:"dembow",X:["pad","arp"],bass:3,loud:-10,br:0,pump:.75},
+ afro:{n:"Afrobeats",c:"lat",d:"Sallanan groove, gitar, shaker ve conga.",bpm:105,sw:.56,sc:"dorian",pr:"rahat",kit:"afro",K:"afro",S:"afro",H:"shaker",P:["conga"],B:"synth",BP:"kick",A:"pad",AH:"sus",L:"guitar",LR:"afro",X:["arp","oct"],bass:3,loud:-11,br:0},
+ amapiano:{n:"Amapiano",c:"lat",d:"Log drum bas, piyano, marimba, shaker.",bpm:113,sw:.55,sc:"dorian",pr:"duygu",kit:"amapiano",K:"four",S:"b24",H:"shaker",P:["shaker"],B:"log",BP:"kick",A:"piano",AH:"amapiano",L:"marimba",LR:"amapiano",X:["pad"],bass:3,loud:-11,br:0,sev:1},
+ dancehall:{n:"Dancehall",c:"lat",d:"Karayip ritmi, marimba, org.",bpm:100,sw:0,sc:"minor",pr:"iki",kit:"dembow",K:"dance",S:"b24",H:"e8",P:["rim"],B:"synth",BP:"kick",A:"organ",AH:"dance",L:"marimba",LR:"dembow",X:["arp"],bass:3,loud:-10,br:0},
+ rnb:{n:"R&B",c:"chl",d:"Yavaş, yumuşak: Rhodes, flüt, temiz sub.",bpm:72,sw:.55,sc:"dorian",pr:"rahat",kit:"rnb",K:"rnb",S:"half",H:"s16",P:[],B:"sub",BP:"kick",A:"rhodes",AH:"rnb",L:"flute",LR:"rnb",X:["pad","oct"],bass:2,loud:-12,br:-1,sev:1},
+ neosoul:{n:"Neo Soul / Jazz-hop",c:"chl",d:"Caz akorları, swing, Rhodes ve brass.",bpm:86,sw:.6,sc:"dorian",pr:"klasik",kit:"lofi",K:"lofi",S:"b24",H:"e8",P:[],B:"sub",BP:"kick",A:"rhodes",AH:"lofi",L:"brass",LR:"lofi",X:["strings"],bass:2,loud:-13,br:-1,sev:1,vinyl:1},
+ ambient:{n:"Ambient",c:"chl",d:"Davulsuz, geniş pad ve yavaş çanlar.",bpm:70,sw:0,sc:"major",pr:"duygu",kit:"none",K:"none",S:"none",H:"none",P:[],B:"sub",BP:"long",A:"pad",AH:"sus",L:"musicbox",LR:"ambient",X:["choir","strings"],bass:1,loud:-16,br:0},
+ cinem:{n:"Sinematik",c:"chl",d:"Epik yaylılar, koro, brass, davul vuruşları.",bpm:90,sw:0,sc:"minor",pr:"epik",kit:"cinem",K:"cinem",S:"half",H:"none",P:["tom"],B:"sub",BP:"long",A:"strings",AH:"sus",L:"brass",LR:"cinem",X:["choir","oct"],bass:3,loud:-11,br:0},
+};
+const KICKS = {trap:[[0,10],[0,3,10,13],[0,10],[0,6,11,14]],drill:[[0,11],[0,3,11],[0,11,14],[0,3,6,11]],boombap:[[0,7,10],[0,3,10],[0,7,10,13],[0,2,10]],
+ lofi:[[0,7,10],[0,10],[0,7,9],[0,10,13]],rnb:[[0,7,10],[0,3,10,11],[0,7,10],[0,3,6,10]],dembow:[[0,4,8,12]],afro:[[0,6,10],[0,6,10,13],[0,6,10],[0,3,6,10]],
+ phonk:[[0,7,10],[0,3,10],[0,7,10,13],[0,3,6,10]],plugg:[[0,10],[0,6,10],[0,10],[0,3,10,14]],four:[[0,4,8,12]],pop:[[0,8],[0,6,8],[0,8],[0,6,8,14]],
+ rock:[[0,6,8],[0,8,10],[0,6,8],[0,7,8,10]],dnb:[[0,10],[0,10,11],[0,10],[0,6,10]],dance:[[0,6,8,14],[0,6,8],[0,6,8,14],[0,3,6,8,11]],cinem:[[0],[0,10],[0],[0,7,10]],none:[[]]};
+const SNARES = {half:[[8]],b24:[[4,12],[4,12],[4,12],[4,12,15]],drill:[[8],[8,14],[8],[8,13]],dembow:[[3,6,11,14]],afro:[[3,7,10,14],[3,7,10,14],[3,7,10,14],[3,7,10,13,14]],none:[[]]};
+const MR = {trap:[0,3,6,8,11,14,16,19,22,24,27,30],drill:[0,3,6,10,12,16,19,22,26,28],boombap:[0,4,7,10,12,16,20,23,26],lofi:[0,6,10,16,22,26],
+ rnb:[0,4,6,10,16,20,22,26,28],dembow:[0,3,6,8,11,14,16,19,22,24,27,30],afro:[0,3,6,8,10,13,16,18,22,24,26,29],phonk:[0,3,6,8,10,12,14,16,19,22,24,26,28,30],
+ plugg:[0,4,6,10,14,16,20,22,26,30],pop:[0,2,4,6,10,12,16,18,20,22,26],house:[2,6,10,14,18,22,26,30],techno:[0,3,6,10,16,19,22,26],dnb:[0,3,6,10,12,16,19,22,26,28],
+ rock:[0,2,4,6,8,10,12,16,18,20,22,24],amapiano:[0,3,6,10,12,16,19,22,26,28],ambient:[0,8,16,24],cinem:[0,4,8,12,16,20,24,28],arp:[]};
+const CHITS = {sus:[0],lofi:[0,7],plugg:[0,10],pop:[0,6,8,14],house:[2,6,10,14],dembow:[0,3,6,8,11,14],amapiano:[0,3,6,10,13],dance:[2,6,10,14],rnb:[0,10]};
+const MOODS = [["auto","Tarzın kendisi"],["dark","Karanlık"],["sad","Hüzünlü"],["chill","Rahat"],["happy","Mutlu"],["hype","Enerjik"],["epic","Epik"]];
+const MOOD = {auto:{},dark:{sc:"phry",pr:"karanlik",br:-1},sad:{sc:"harm",pr:"melan",br:-1,bpm:.95},chill:{sc:"dorian",pr:"rahat",br:-1,bpm:.93},
+ happy:{sc:"major",pr:"pop",br:1.5,bpm:1.03},hype:{br:1,bpm:1.06},epic:{sc:"minor",pr:"epik",x:["strings","choir"]}};
+const MAKAM = new Set(["hicaz","kurdi","nihav"]);
+const LENS = [["loop","Döngü","V8"],["short","Kısa","I4 V8 C8 O4"],["full","Tam şarkı","I4 V16 C8 V16 C8 O4"],["long","Uzun","I8 V16 C8 V16 C8 K8 C8 O4"]];
+const SECN = {I:"Intro",V:"Verse",C:"Nakarat",K:"Köprü",O:"Outro"};
+const SECC = {I:"#6b5a50",V:"#ff5a1f",C:"#e0115f",K:"#2d5bff",O:"#6b5a50"};
+const ENX = ["Sakin","Hafif","Dengeli","Hareketli","Patlayan"];
+const BASSX = ["Çok hafif","Hafif","Dengeli","Güçlü","Çok güçlü","Ultra"];
+const INST = {bell:"Zil (bell)",piano:"Piyano",rhodes:"Rhodes",pluck:"Pluck",lead:"Synth lead",guitar:"Gitar",saz:"Saz / bağlama",flute:"Ney / flüt",strings:"Yaylılar",choir:"Koro",cowbell:"Cowbell",musicbox:"Müzik kutusu",marimba:"Marimba",organ:"Org",brass:"Brass"};
+const CHI = {pad:"Synth pad",rhodes:"Rhodes",piano:"Piyano",strings:"Yaylılar",guitar:"Gitar",organ:"Org",choir:"Koro",brass:"Brass",marimba:"Marimba",none:"Yok"};
+const BASST = {"808":"808 (kayan)","808s":"808 (düz)",sub:"Sub (temiz)",synth:"Synth bas",reese:"Reese (kalın)",log:"Log drum",none:"Yok"};
+const KITS = {trap:"Trap",drill:"Drill",phonk:"Phonk",plugg:"Plugg",boombap:"Boom bap",lofi:"Lo-fi",rnb:"Temiz / pop",dembow:"Dembow",afro:"Afro",amapiano:"Amapiano",four:"Kulüp (4x4)",cinem:"Sinematik"};
+
+// ---------------- durum
+const DEF = {style:"trap",mood:"auto",energy:3,bass:null,len:"full",seed:1,d:{key:"oto",bpm:0,kit:"oto",bassT:"oto",lead:"oto",ltype:"oto",chord:"oto",rev:"oto",pump:"oto",vinyl:null,tape:null,sweep:true,roll:true,mix:{drums:0,bass:0,chords:0,lead:0,fx:0}}};
+let S = JSON.parse(JSON.stringify(DEF));
+const LS = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $ = id => document.getElementById(id);
+let cat = "rap", result = null, busy = false;
+
+// ---------------- DSP yardımcıları
+const F32 = n => new Float32Array(Math.max(1, Math.floor(n)));
+function mul(seed){let s=seed>>>0||1;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+function norm(x, p = .9){let m=0;for(let i=0;i<x.length;i++){const a=Math.abs(x[i]);if(a>m)m=a}if(m>0){const g=p/m;for(let i=0;i<x.length;i++)x[i]*=g}return x}
+function fade(x, ms = 10){const n=Math.min(x.length,Math.floor(SR*ms/1000));for(let i=0;i<n;i++)x[x.length-1-i]*=i/n;return x}
+function biq(x, type, f, q = .707){
+ f = Math.min(f, SR * .45); const w = TAU * f / SR, c = Math.cos(w), al = Math.sin(w) / (2 * q);
+ let b0,b1,b2; const a0 = 1 + al, a1 = -2 * c, a2 = 1 - al;
+ if (type === "lp"){b0=(1-c)/2;b1=1-c;b2=b0} else if (type === "hp"){b0=(1+c)/2;b1=-(1+c);b2=b0} else {b0=al;b1=0;b2=-al}
+ b0/=a0;b1/=a0;b2/=a0;const A1=a1/a0,A2=a2/a0;let x1=0,x2=0,y1=0,y2=0;
+ for(let i=0;i<x.length;i++){const v=x[i],y=b0*v+b1*x1+b2*x2-A1*y1-A2*y2;x2=x1;x1=v;y2=y1;y1=y;x[i]=y}
+ return x;
+}
+function noise(n, r){const x=F32(n);for(let i=0;i<x.length;i++)x[i]=r()*2-1;return x}
+const sawv = p => 2 * (p - Math.floor(p)) - 1;
+
+// ---------------- davul
+const KK = {trap:[45,155,.03,.24,2.5,.5],drill:[44,150,.035,.28,2.8,.5],boombap:[55,120,.02,.16,2.2,.8],lofi:[52,90,.025,.14,1.4,.25],rnb:[48,110,.025,.2,1.8,.4],
+ dembow:[52,130,.02,.15,2.2,.6],afro:[58,130,.015,.11,2.2,.6],phonk:[50,180,.02,.18,4,.9],plugg:[46,120,.03,.22,1.8,.3],amapiano:[50,100,.025,.18,1.6,.3],
+ four:[50,140,.02,.2,2.6,.6],cinem:[40,90,.04,.45,2.0,.3],none:[45,155,.03,.24,2.5,.5]};
+function kick(kit, r){const [fe,fa,pt,dec,dr,cl]=KK[kit]||KK.trap,n=SR*.6,x=F32(n),c=biq(noise(n,r),"hp",3000);let ph=0;
+ for(let i=0;i<n;i++){const t=i/SR;ph+=TAU*(fe+fa*Math.exp(-t/pt))/SR;x[i]=Math.tanh(dr*(Math.sin(ph)*Math.exp(-t/dec)+c[i]*Math.exp(-t/.003)*cl))/Math.tanh(dr)}return fade(x,30)}
+function snare(kit, r){const n=SR*.35,x=biq(biq(noise(n,r),"hp",1200),"lp",9000),d=kit==="lofi"?.07:.1;
+ for(let i=0;i<n;i++){const t=i/SR;x[i]=x[i]*Math.exp(-t/d)+Math.sin(TAU*190*t)*Math.exp(-t/.05)*.6+Math.sin(TAU*330*t)*Math.exp(-t/.03)*.3}
+ if(kit==="boombap"||kit==="lofi"){for(let i=0;i<n;i++)x[i]=Math.tanh(2*x[i]);biq(x,"lp",7000)}return fade(norm(x),20)}
+function clap(r){const n=SR*.4,x=biq(biq(noise(n,r),"hp",1000),"lp",7000);
+ for(let i=0;i<n;i++){const t=i/SR;let e=0;for(const o of[0,.011,.022])if(t>=o)e+=Math.exp(-(t-o)/.007);if(t>=.03)e+=.8*Math.exp(-(t-.03)/.11);x[i]=x[i]*e+Math.sin(TAU*185*t)*Math.exp(-t/.045)*.5}return fade(norm(x),20)}
+function rim(r){const n=SR*.1,z=biq(biq(noise(n,r),"hp",2000),"lp",6000),x=F32(n);for(let i=0;i<n;i++){const t=i/SR;x[i]=Math.sin(TAU*1700*t)*Math.exp(-t/.012)+z[i]*Math.exp(-t/.006)*.5}return fade(norm(x),5)}
+function hat(r, dec = .028, len = .15){const n=SR*len,z=noise(n,r),x=F32(n),fs=[205.3,304.4,369.6,522.7,540,800];
+ for(let i=0;i<n;i++){const t=i/SR;let m=0;for(const f of fs)m+=Math.sign(Math.sin(TAU*f*t));x[i]=z[i]*.6+m*.15}biq(biq(x,"hp",7000),"hp",7000);
+ for(let i=0;i<n;i++)x[i]*=Math.exp(-i/SR/dec);return fade(norm(x),5)}
+function shaker(r){const n=SR*.1,x=biq(biq(noise(n,r),"hp",5000),"lp",12000);for(let i=0;i<n;i++){const t=i/SR;x[i]*=Math.min(t/.012,1)*Math.exp(-t/.03)}return fade(norm(x),5)}
+function tonehit(f0, drop, dec, nz, r, len = .35){const n=SR*len,x=F32(n),z=biq(noise(n,r),"lp",900);let ph=0;
+ for(let i=0;i<n;i++){const t=i/SR;ph+=TAU*f0*(1+drop*Math.exp(-t/.015))/SR;x[i]=Math.sin(ph)*Math.exp(-t/dec)+z[i]*Math.exp(-t/.01)*nz}return fade(norm(x),10)}
+function tek(r){const n=SR*.3,z=biq(noise(n,r),"hp",1500),x=F32(n);for(let i=0;i<n;i++){const t=i/SR;x[i]=Math.sin(TAU*620*t)*Math.exp(-t/.025)*.6+z[i]*Math.exp(-t/.012)}return fade(norm(x),10)}
+function cowbell(f = 540, len = .4){const n=SR*len,x=F32(n);for(let i=0;i<n;i++){const t=i/SR;x[i]=Math.sign(Math.sin(TAU*f*t))+Math.sign(Math.sin(TAU*f*1.48*t))}
+ biq(biq(x,"hp",f*.9),"lp",Math.min(f*5,15000));for(let i=0;i<n;i++){const t=i/SR;x[i]*=Math.exp(-t/.06)*.6+Math.exp(-t/.25)*.4}return fade(norm(x),10)}
+function tef(r){const n=SR*.25,x=biq(noise(n,r),"hp",6000);for(let i=0;i<n;i++){const t=i/SR;let e=0;for(const o of[0,.006,.013])if(t>=o)e+=Math.exp(-(t-o)/.04);x[i]*=e}return fade(norm(x),10)}
+function crash(r){const n=SR*2.2,L=biq(noise(n,r),"hp",4000),R=biq(noise(n,r),"hp",4000);for(let i=0;i<n;i++){const e=Math.exp(-i/SR/.75);L[i]*=e;R[i]*=e}return[fade(L,50),fade(R,50)]}
+function riser(r, len){const n=SR*len,a=biq(noise(n,r),"hp",1500),b=biq(noise(n,r),"hp",6000),L=F32(n),R=F32(n);
+ for(let i=0;i<n;i++){const q=i/n,e=q*q;L[i]=(a[i]*(1-q)+b[i]*q)*e;R[i]=(b[i]*(1-q)+a[i]*q)*e}return[L,R]}
+
+// ---------------- bas
+function bass(type, f, len, gf, drive, tail){
+ const n = SR * Math.max(len, .06), x = F32(n); let ph = 0, ph2 = .3;
+ if (type === "808" || type === "808s"){
+  for(let i=0;i<n;i++){const t=i/SR;let ff=gf?gf*Math.pow(f/gf,Math.min(t/.09,1)):f;ff*=1+.6*Math.exp(-t/.012);ph+=TAU*ff/SR;
+   const v=(Math.sin(ph)+.12*Math.sin(2*ph))*Math.min(t/.003,1)*Math.exp(-t/tail);x[i]=.45*v+.55*Math.tanh(drive*v)/Math.tanh(drive)}
+  biq(x,"lp",1800);
+ } else if (type === "sub"){
+  for(let i=0;i<n;i++){const t=i/SR;ph+=TAU*f/SR;x[i]=Math.sin(ph)*Math.min(t/.005,1)*Math.exp(-t/Math.max(.3,Math.min(tail,len*1.5)))}
+ } else if (type === "synth"){
+  for(let i=0;i<n;i++){ph+=f/SR;ph2+=f*1.004/SR;x[i]=sawv(ph)+.6*sawv(ph2)}
+  const b=biq(x.slice(),"lp",1400),c=biq(x,"lp",350);
+  for(let i=0;i<n;i++){const t=i/SR;const v=(b[i]*Math.exp(-t/.12)*.6+c[i])*Math.min(t/.004,1)*Math.exp(-t/Math.max(.25,Math.min(tail,len*1.2)));x[i]=Math.tanh(drive*.5*v)/Math.tanh(drive*.5)}
+ } else if (type === "reese"){
+  const f1=f*Math.pow(2,-.12/12),f2=f*Math.pow(2,.12/12);let p3=0;
+  for(let i=0;i<n;i++){ph+=f1/SR;ph2+=f2/SR;p3+=TAU*f/SR;x[i]=sawv(ph)+sawv(ph2)+.5*Math.sin(p3)}biq(biq(x,"lp",500),"lp",500);
+  for(let i=0;i<n;i++)x[i]=Math.tanh(drive*.5*x[i]*Math.min(i/SR/.02,1))/Math.tanh(drive*.5);
+ } else if (type === "log"){
+  const m = Math.min(n, SR * .7);
+  for(let i=0;i<m;i++){const t=i/SR;ph+=TAU*f*(1+1.2*Math.exp(-t/.01))/SR;x[i]=Math.tanh(2.5*(Math.sin(ph)+.35*Math.sin(2*ph))*Math.exp(-t/.22))/Math.tanh(2.5)}
+ }
+ return fade(x, 15);
+}
+
+// ---------------- melodik
+function ks(f, len, dec, bright, r){const n=SR*len,N=Math.max(2,Math.round(SR/f-.5)),y=F32(n),e=biq(noise(N,r),"lp",bright);
+ for(let i=0;i<n;i++){const v=i<N?e[i]:0,a=i>=N?y[i-N]:0,b=i>N?y[i-N-1]:0;y[i]=v+dec*.5*(a+b)}return y}
+function inst(k, f, dur, r){
+ const L = Math.max(dur, .08); let x, n;
+ const env=(x,att,tail,rel)=>{for(let i=0;i<x.length;i++){const t=i/SR;x[i]*=Math.min(t/att,1)*(tail?Math.exp(-t/tail):1)*(rel?Math.max(0,Math.min(1,(x.length/SR-t)/rel)):1)}return x};
+ switch(k){
+  case "bell": n=SR*(L+1);x=F32(n);for(let i=0;i<n;i++){const t=i/SR;x[i]=Math.sin(TAU*f*t+2.8*Math.exp(-t/.35)*Math.sin(TAU*f*3.5*t))+.25*Math.sin(TAU*2*f*t)*Math.exp(-t/.25)}env(x,.002,.55);break;
+  case "rhodes": n=SR*(L+.4);x=F32(n);for(let i=0;i<n;i++){const t=i/SR;x[i]=(Math.sin(TAU*f*t+1.8*Math.exp(-t/.25)*Math.sin(TAU*f*t))+.3*Math.sin(TAU*2*f*t)*Math.exp(-t/.3))*(1+.12*Math.sin(TAU*4.5*t))}env(x,.003,.9,.35);break;
+  case "piano": {n=SR*(L+.6);x=F32(n);const z=biq(noise(n,r),"bp",2500,.7);for(let k2=1;k2<=8;k2++){const fk=k2*f*Math.sqrt(1+.0004*k2*k2);if(fk>16000)break;const d=1.4/(1+.6*k2),a=Math.pow(k2,-1.2);for(let i=0;i<n;i++)x[i]+=Math.sin(TAU*fk*i/SR)*a*Math.exp(-i/SR/d)}
+   for(let i=0;i<n;i++)x[i]+=z[i]*Math.exp(-i/SR/.004)*.15;env(x,.002,0,.5);break}
+  case "pluck": x=biq(ks(f,L+.5,.993,5000,r),"lp",4500);break;
+  case "guitar": x=biq(biq(ks(f,L+.8,.997,3000,r),"hp",90),"lp",5000);break;
+  case "saz": {const a=ks(f,L+.6,.995,9000,r),b=ks(f*2,L+.6,.994,9000,r);for(let i=0;i<a.length;i++)a[i]+=.35*b[i];x=biq(biq(a,"hp",180),"lp",7000);break}
+  case "flute": {n=SR*(L+.15);x=F32(n);const z=biq(biq(noise(n,r),"hp",Math.min(f*2,8000)),"lp",Math.min(f*6,15000));let ph=0;
+   for(let i=0;i<n;i++){const t=i/SR;ph+=TAU*f*(1+.004*Math.sin(TAU*5.2*t)*Math.min(Math.max((t-.2)/.2,0),1))/SR;x[i]=Math.sin(ph)+.25*Math.sin(2*ph)+.08*Math.sin(3*ph)+z[i]*.12}env(x,.06,0,.15);break}
+  case "strings": case "lead": case "brass": {
+   const det = k==="strings"?[-9,-3,3,9]:k==="lead"?[-15,-7,0,7,15]:[-6,0,6], tl = k==="strings"?.4:k==="lead"?.12:.15; n=SR*(L+tl);x=F32(n);
+   for(const c of det){const fr=f*Math.pow(2,c/1200);let p=r();for(let i=0;i<n;i++){const t=i/SR;p+=fr*(k==="brass"?Math.pow(2,-.5/12*Math.exp(-t/.05)):1)/SR;x[i]+=sawv(p)}}
+   biq(x,"lp",k==="strings"?3200:k==="lead"?5500:2200);if(k==="lead")biq(x,"lp",8000);env(x,k==="strings"?.18:k==="lead"?.005:.06,0,tl*.85);break}
+  case "choir": {n=SR*(L+.3);const s=F32(n);let p=0;for(let i=0;i<n;i++){p+=f*(1+.003*Math.sin(TAU*5*i/SR))/SR;s[i]=sawv(p)}x=F32(n);
+   for(const [fc,g] of [[700,1],[1220,.5],[2600,.25]]){const b=biq(s.slice(),"bp",fc,3);for(let i=0;i<n;i++)x[i]+=b[i]*g}env(x,.12,0,.25);break}
+  case "cowbell": x=cowbell(f);break;
+  case "musicbox": n=SR*(L+.9);x=F32(n);for(let i=0;i<n;i++){const t=i/SR;x[i]=Math.sin(TAU*f*t)*Math.exp(-t/.7)+.4*Math.sin(TAU*f*4*t)*Math.exp(-t/.15)}break;
+  case "marimba": n=SR*(L+.4);x=F32(n);for(let i=0;i<n;i++){const t=i/SR;x[i]=Math.sin(TAU*f*t)*Math.exp(-t/.35)+.4*Math.sin(TAU*f*3.93*t)*Math.exp(-t/.05)}break;
+  case "organ": n=SR*(L+.1);x=F32(n);for(let i=0;i<n;i++){const t=i/SR;let v=0;for(const [h,g] of [[1,1],[2,.8],[3,.6],[4,.5],[6,.3],[8,.2]])v+=g*Math.sin(TAU*f*h*t);x[i]=v*(1+.1*Math.sin(TAU*6*t))}env(x,.01,0,.08);break;
+  default: x=F32(10);
+ }
+ return fade(norm(x), 20);
+}
+function padChord(midis, len, r, att = .15, cut = 2600){
+ const n=SR*(len+.3),L=F32(n),R=F32(n);
+ for(const m of midis){const f=hz(m);[-20,-12,-5,0,5,12,20].forEach((c,i)=>{const fr=f*Math.pow(2,c/1200);let p=r();const dst=c===0?null:(i%2?R:L);
+  for(let j=0;j<n;j++){p+=fr/SR;const v=sawv(p);if(dst)dst[j]+=v;else{L[j]+=.5*v;R[j]+=.5*v}}})}
+ biq(L,"lp",cut);biq(R,"lp",cut);
+ for(let j=0;j<n;j++){const t=j/SR,e=Math.min(t/att,1)*Math.max(0,Math.min(1,(len+.3-t)/.3));L[j]*=e;R[j]*=e}
+ const m=Math.max(...[L,R].map(a=>a.reduce((q,v)=>Math.max(q,Math.abs(v)),0)))||1;for(let j=0;j<n;j++){L[j]*=.9/m;R[j]*=.9/m}return[L,R];
+}
+function chordSt(k, midis, len, r){
+ if(k==="pad")return padChord(midis,len,r);
+ const parts=midis.map(m=>inst(k,hz(m),len,r)),n=Math.max(...parts.map(p=>p.length)),L=F32(n),R=F32(n);
+ parts.forEach((p,i)=>{const pn=(i-(parts.length-1)/2)*.45,th=(pn+1)*Math.PI/4,cl=Math.cos(th),cr=Math.sin(th),off=k==="guitar"?Math.floor(.012*SR*i):0;
+  for(let j=0;j+off<n&&j<p.length;j++){L[j+off]+=p[j]*cl;R[j+off]+=p[j]*cr}});
+ const m=Math.max(...[L,R].map(a=>a.reduce((q,v)=>Math.max(q,Math.abs(v)),0)))||1;for(let j=0;j<n;j++){L[j]*=.9/m;R[j]*=.9/m}return[L,R];
+}
+
+// ---------------- ayarları birleştir
+function resolve(s){
+ const st = ST[s.style], md = MOOD[s.mood], d = s.d, e = s.energy;
+ let sc = st.sc, pr = st.pr;
+ if (md.sc && !MAKAM.has(st.sc)) sc = md.sc;
+ if (md.pr) pr = md.pr;
+ let bpm = d.bpm ? d.bpm + 59 : Math.round(st.bpm * (md.bpm || 1) + (e - 3) * 2);
+ const key = d.key !== "oto" ? d.key : ({trap:"F",drill:"C#",phonk:"G",rage:"E",boombap:"D",lofi:"A",plugg:"A#",oryantal:"D",arabesk:"A",turkpop:"E",anadolu:"D",pop:"C",house:"A",deep:"F",techno:"F#",synth:"A",dnb:"F",reggaeton:"G",afro:"A#",amapiano:"F",dancehall:"C",rnb:"E",neosoul:"D",ambient:"D",cinem:"D"}[s.style] || "C");
+ const bassLv = s.bass == null ? st.bass : s.bass;
+ const X = new Set(st.X); if (md.x) md.x.forEach(v => X.add(v));
+ if (e >= 4) X.add("hat2"); if (e >= 5) { X.add("kick"); X.add("pad"); } if (e <= 1) { X.delete("hat2"); X.delete("kick"); X.delete("arp"); }
+ return {st, sc, pr, bpm, key, root: NOTES.indexOf(key), bassLv, X, e,
+  kit: d.kit !== "oto" ? d.kit : st.kit, bassT: d.bassT !== "oto" ? d.bassT : (st.B === "808" && bassLv >= 0 ? "808" : st.B),
+  lead: d.lead !== "oto" ? d.lead : st.L, ltype: d.ltype !== "oto" ? d.ltype : (st.LR === "arp" ? "arp" : "motif"),
+  chord: d.chord !== "oto" ? d.chord : st.A, rev: d.rev !== "oto" ? d.rev : (st.c === "chl" ? "wide" : "normal"),
+  pump: d.pump !== "oto" ? +d.pump : (st.pump || (st.A === "pad" ? .35 : .2)),
+  vinyl: d.vinyl == null ? !!st.vinyl : d.vinyl, tape: d.tape == null ? !!st.tape : d.tape,
+  bright: (st.br || 0) + (md.br || 0), sev: !!st.sev || st.A === "rhodes", loud: st.loud + (e >= 5 ? 1 : 0) - (e <= 1 ? 2 : 0),
+  drive: (st.drive || 3.5) + (bassLv >= 5 ? 2 : 0), glide: st.glide || .6, struct: LENS.find(l => l[0] === s.len)[2]};
+}
+function parseStruct(s){return s.split(" ").map(t=>[t[0],+t.slice(1)])}
+
+// ---------------- teori + melodi
+function theory(R){
+ const sc = SCALES[R.sc][1], prog = PROGS[R.pr];
+ const deg = (d, oct) => 12 * (oct + 1) + R.root + sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
+ const chord = b => {let n=[0,1,2,...(R.sev?[3]:[])].map(i=>deg(prog[b%4]+2*i,3));while(n[0]>57)n=n.map(m=>m-12);while(n[0]<48)n=n.map(m=>m+12);return n};
+ const cdeg = b => new Set([0,1,2].map(i=>(prog[b%4]+2*i)%7));
+ const bassM = b => {const pc=(R.root+sc[prog[b%4]%7])%12,lo=R.bassLv>=4?26:29;return lo+((pc-lo)%12+12)%12};
+ return {deg, chord, cdeg, bassM, prog};
+}
+const LOCT = {bell:5,pluck:5,flute:5,lead:5,musicbox:6,cowbell:5,marimba:5,piano:4,rhodes:4,guitar:4,saz:4,strings:4,choir:4,organ:4,brass:4};
+function melody(R, T, rnd){
+ const oc = LOCT[R.lead] || 5, ev = [], keep = [.5,.65,.8,.9,1][R.e - 1];
+ if (R.ltype === "arp"){ const stp = R.e >= 4 ? 1 : 2;
+  for(let b=0;b<4;b++){const t=T.chord(b).slice(0,3).map(m=>m+12*(oc-3)),seq=[...t,t[0]+12,t[2],t[1]];for(let s=0,i=0;s<16;s+=stp,i++)ev.push([b*16+s,stp,seq[i%seq.length]])}return ev}
+ if (R.ltype === "ost"){ const pat = R.e >= 3 ? [0,3,6,8,11,14] : [0,6,8,14];
+  for(let b=0;b<4;b++){const d0=T.prog[b%4],a=T.deg(d0+4,oc-1),c=T.deg(d0+7,oc-1);pat.forEach((s,i)=>ev.push([b*16+s,(pat[i+1]??16)-s,i%2?a:c]))}return ev}
+ if (R.ltype === "long"){
+  for(let b=0;b<4;b++){const ds=[...T.cdeg(b)].map(x=>x+7);const d=ds.reduce((p,v)=>Math.abs(v-9-b%2)<Math.abs(p-9-b%2)?v:p,ds[0]);ev.push([b*16,8,T.deg(d,oc-1)]);if(R.e>2)ev.push([b*16+8,8,T.deg(d+[-1,1,2][Math.floor(rnd()*3)],oc-1)])}return ev}
+ let rh = MR[R.st.LR] && MR[R.st.LR].length ? MR[R.st.LR].slice() : MR.trap.slice();
+ if (R.e >= 5) rh = [...new Set([...rh, ...rh.filter(s => (s + 2) % 4 === 0 && s + 1 < 32).map(s => s + 1)])].sort((a, b) => a - b);
+ const pos = rh.filter(s => s === 0 || s === 16 || rnd() < keep);
+ const first = []; let cur = 7;
+ for (let h = 0; h < 2; h++) pos.forEach((s, i) => {
+  const gs = s + h * 32, bar = Math.floor(gs / 16), strong = gs % 8 === 0, cd = T.cdeg(bar);
+  let cands = []; for (let d = 4; d <= 11; d++) if (!strong || cd.has(d % 7)) cands.push(d);
+  let tg;
+  if (h === 0) tg = cur + [-2,-1,-1,0,1,1,2][Math.floor(rnd() * 7)] + (i < pos.length / 2 ? .6 : -.6);
+  else if (i < pos.length - 3) tg = first[i];
+  else { tg = i < pos.length - 1 ? cur - 1 : 7; if (i === pos.length - 1) cands = cands.filter(d => cd.has(d % 7)).length ? cands.filter(d => cd.has(d % 7)) : cands; }
+  const d = cands.reduce((p, v) => Math.abs(v - tg) < Math.abs(p - tg) ? v : p, cands[0]);
+  if (h === 0) first.push(d);
+  const nx = i + 1 < pos.length ? pos[i + 1] + h * 32 : (h + 1) * 32;
+  ev.push([gs, Math.min(nx - gs, 6), T.deg(d, oc - 1)]); cur = d;
+ });
+ return ev;
+}
+
+// ---------------- render
+async function render(s, onProg){
+ const R = resolve(s), T = theory(R), rnd = mul(s.seed * 7919 + 13), bpm = R.bpm, step = 60 / bpm / 4, bar = 16 * step;
+ const struct = parseStruct(R.struct), bars = struct.reduce((a, b) => a + b[1], 0);
+ const total = bars * bar + 3.5, N = Math.ceil(total * SR);
+ const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+ const ctx = new OAC(2, N, SR);
+ const sw = R.st.sw > .5 ? (R.st.sw * 2 - 1) * step : 0;
+ const pos = (b, st) => (b * 16 + st) * step + ((Number.isInteger(st) && st % 2 === 1) ? sw : 0);
+ // --- buslar
+ const mix = s.d.mix, dB = v => Math.pow(10, v / 20);
+ const master = ctx.createGain();
+ const shelfL = ctx.createBiquadFilter(); shelfL.type = "lowshelf"; shelfL.frequency.value = 75; shelfL.gain.value = [-3,-1,1,3,6,9][R.bassLv];
+ const shelfH = ctx.createBiquadFilter(); shelfH.type = "highshelf"; shelfH.frequency.value = 6000; shelfH.gain.value = R.bright * 1.5 - (R.tape ? 4 : 0);
+ const hpf = ctx.createBiquadFilter(); hpf.type = "highpass"; hpf.frequency.value = 26;
+ const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 2.5; comp.attack.value = .015; comp.release.value = .2; comp.knee.value = 8;
+ master.connect(hpf); hpf.connect(shelfL); shelfL.connect(shelfH); shelfH.connect(comp); comp.connect(ctx.destination);
+ const rev = ctx.createConvolver(); { const n = SR * 2.6, ir = ctx.createBuffer(2, n, SR), dec = R.rev === "wide" ? 2.6 : R.rev === "dry" ? .9 : 1.6;
+  for (let c = 0; c < 2; c++){ const d = biq(noise(n, rnd), "lp", 7000); for (let i = 0; i < n; i++) d[i] *= i < SR * .015 ? 0 : Math.exp(-i / SR / (dec / 6.9)); ir.copyToChannel(d, c); } rev.buffer = ir; }
+ const revG = ctx.createGain(); revG.gain.value = R.rev === "wide" ? .5 : R.rev === "dry" ? .12 : .3; rev.connect(revG); revG.connect(master);
+ const melF = ctx.createBiquadFilter(); melF.type = "lowpass"; melF.frequency.value = 20000; melF.connect(master);
+ const mk = (gain, panv, dest, send) => { const g = ctx.createGain(); g.gain.value = gain; const p = ctx.createStereoPanner(); p.pan.value = panv || 0; g.connect(p); p.connect(dest || master);
+  if (send){ const sg = ctx.createGain(); sg.gain.value = send; g.connect(sg); sg.connect(rev); } return g; };
+ const dr = dB(mix.drums), bassG = [.45,.6,.8,1,1.15,1.3][R.bassLv] * dB(mix.bass);
+ const B = {kick: mk(1 * dr * (R.e >= 4 ? 1.1 : 1)), snare: mk(.5 * dr, 0, null, .18), hats: mk(.2 * dr, .25), perc: mk(.28 * dr, -.25, null, .1),
+  bass: mk(bassG), chords: mk(.3 * dB(mix.chords), 0, melF, .35), extra: mk(.24 * dB(mix.chords), 0, melF, .4),
+  lead: mk(.32 * dB(mix.lead), .08, melF, .3), counter: mk(.14 * dB(mix.lead), -.3, melF, .35), fx: mk(.15 * dB(mix.fx))};
+ { const dl = ctx.createDelay(2), fb = ctx.createGain(), lp = ctx.createBiquadFilter(), out = ctx.createGain(); dl.delayTime.value = step * 3; fb.gain.value = .32; lp.type = "lowpass"; lp.frequency.value = 4500; out.gain.value = .22 * dB(mix.fx);
+  B.lead.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(out); out.connect(melF); }
+ // --- ses önbelleği
+ const cache = new Map(); let made = 0;
+ const buf = (key, fn) => { let b = cache.get(key); if (!b){ const d = fn(); const ch = Array.isArray(d) ? d : [d]; b = ctx.createBuffer(2, ch[0].length, SR); b.copyToChannel(ch[0], 0); b.copyToChannel(ch[1] || ch[0], 1); cache.set(key, b); made++; } return b; };
+ const vcache = new Map();
+ const hit = (key, fn, bus, t, vel = 1) => { if (t < 0 || t >= total) return; const v = Math.round(vel * 10) / 10; let b = buf(key, fn);
+  if (v !== 1){ const k2 = key + "@" + v; let vb = vcache.get(k2); if (!vb){ vb = ctx.createBuffer(2, b.length, SR); for (let c = 0; c < 2; c++){ const d = b.getChannelData(c).slice(); for (let i = 0; i < d.length; i++) d[i] *= v; vb.copyToChannel(d, c); } vcache.set(k2, vb); } b = vb; }
+  const src = ctx.createBufferSource(); src.buffer = b; src.connect(B[bus]); src.start(t); };
+ const kit = R.kit, kicks = KICKS[R.st.K === "none" && kit !== "none" ? "trap" : (kit !== R.st.kit && KICKS[kit] ? kit : R.st.K)] || KICKS.trap;
+ const snp = SNARES[R.st.S] || SNARES.half, mel = R.lead !== "none" ? melody(R, T, rnd) : [];
+ const kickT = [], bassEv = [], secs = []; let b0 = 0;
+ const sn = R.st.S === "none" ? "none" : (R.st.c === "rap" && R.st.S === "half" ? "clap" : "snare");
+ await onProg(.05, "Sesler hazırlanıyor");
+ for (let si = 0; si < struct.length; si++){
+  const [sec, nb] = struct[si], nxt = struct[si + 1] ? struct[si + 1][0] : null, t0 = pos(b0, 0);
+  secs.push({sec, t: t0, end: pos(b0 + nb, 0)});
+  const ch = sec === "C", drums = (sec === "V" || ch) && R.st.K !== "none";
+  if ((sec === "V" || ch) && b0 > 0) hit("crash", () => crash(rnd), "fx", t0, .8);
+  if (sec === "I" || sec === "K"){ const fq = melF.frequency; fq.setValueAtTime(sec === "I" && s.d.sweep ? 300 : 900, t0);
+   if (sec === "I" && s.d.sweep) fq.exponentialRampToValueAtTime(9000, pos(b0 + nb, 0) - .01); fq.setValueAtTime(20000, pos(b0 + nb, 0)); }
+  for (let b = 0; b < nb; b++){
+   const gb = b0 + b, c4 = b % 4, last = b === nb - 1, chd = T.chord(c4), tb = pos(gb, 0);
+   // akorlar
+   if (R.chord !== "none"){
+    if (["pad","strings","organ","choir","brass"].includes(R.chord)) hit(`ch${R.chord}${chd}`, () => chordSt(R.chord, chd, bar, rnd), "chords", tb);
+    else { const hs = CHITS[R.st.AH] || [0]; hs.forEach((s0, j) => { const du = ((hs[j + 1] ?? 16) - s0) * step; hit(`ch${R.chord}${chd}${du.toFixed(3)}`, () => chordSt(R.chord, chd, du, rnd), "chords", pos(gb, s0), .9); }); }
+   }
+   // melodi
+   const melOn = mel.length && sec !== "K" && !(sec === "V" && R.e <= 1 && b % 2);
+   if (melOn) for (const [s0, du, m] of mel){ if (s0 >= c4 * 16 && s0 < (c4 + 1) * 16){ const tt = pos(gb, s0 % 16);
+     if (R.lead === "saz" && du >= 4){ for (let q = 0; q < du; q++) hit(`saz${m}`, () => inst("saz", hz(m), step * 1.2, rnd), "lead", pos(gb, s0 % 16 + q), q ? .6 : .9); }
+     else hit(`${R.lead}${m}${du}`, () => inst(R.lead, hz(m), du * step, rnd), "lead", tt);
+     if (ch && R.X.has("oct")) hit(`${R.lead}${m + 12}${du}`, () => inst(R.lead, hz(m + 12), du * step, rnd), "counter", tt); } }
+   // nakarat ekleri
+   if (ch){
+    if (R.X.has("pad") && R.chord !== "pad") hit(`xp${chd}`, () => padChord(chd.slice(0, 3).map(m => m + 12), bar, rnd), "extra", tb, .8);
+    for (const k of ["strings","choir"]) if (R.X.has(k) && R.chord !== k) hit(`x${k}${chd}`, () => chordSt(k, chd.slice(0, 3).map(m => m + 12), bar, rnd), "extra", tb, .7);
+    if (R.X.has("arp")){ const tn = [...chd.slice(0, 3).map(m => m + 12), chd[0] + 24]; for (let q = 0; q < 16; q++) hit(`arp${tn[q % 4]}`, () => inst("pluck", hz(tn[q % 4]), step * 1.5, rnd), "extra", pos(gb, q), .6); }
+   }
+   if (last && nxt === "C") hit(`ris${bar.toFixed(2)}`, () => riser(rnd, bar), "fx", tb, .9);
+   if (last && sec === "I") hit(`ris${bar.toFixed(2)}`, () => riser(rnd, bar), "fx", tb, .6);
+   const toC = last && nxt === "C" && drums, mute = toC ? 8 : 16;
+   if (R.bassT !== "none" && (sec === "K" || (drums && R.st.BP === "long") || (sec === "V" && R.st.K === "none"))) bassEv.push([tb, T.bassM(c4)]);
+   if (sec === "I" && last && nb >= 2 && R.st.H !== "none" && R.e >= 3) for (let q = 0; q < 16; q += 2) hit(`h${q % 4}`, () => hat(rnd), "hats", pos(gb, q), .5);
+   if (sec === "K" && R.st.H !== "none") for (let q = 0; q < 16; q += 4) hit("h0", () => hat(rnd), "hats", pos(gb, q), .6);
+   if (!drums) continue;
+   if (toC && s.d.roll && sn !== "none") [8,10,12,13,14,14.5,15,15.5].forEach((q, i) => hit("sn", () => snare(kit, rnd), "snare", pos(gb, q), .3 + .1 * i));
+   // kick + bas
+   let kp = (kicks[c4 % kicks.length] || []).slice();
+   const sset = new Set(snp[c4 % snp.length]);
+   if (R.e >= 5 || (ch && R.X.has("kick"))) kp = [...new Set([...kp, ...[3,6,14].filter(q => !sset.has(q) && !sset.has(q - 1))])].sort((a, b) => a - b);
+   if (R.e <= 1) kp = kp.slice(0, 2);
+   for (const q of kp) if (q < mute){ const tt = pos(gb, q); hit(`k${kit}`, () => kick(kit, rnd), "kick", tt); kickT.push(tt);
+    if (R.bassT !== "none" && R.st.BP === "kick"){ let m = T.bassM(c4); if (c4 === 3 && q >= 6 && rnd() < .5 * R.glide) m += 12; bassEv.push([tt, m]); } }
+   if (R.bassT !== "none"){
+    if (R.st.BP === "off8") for (const q of [2,6,10,14]) if (q < mute) bassEv.push([pos(gb, q), T.bassM(c4) + (q === 14 && c4 === 3 ? 12 : 0)]);
+    if (R.st.BP === "pop8") for (let q = 0; q < 16; q += 2) if (q < mute) bassEv.push([pos(gb, q), T.bassM(c4) + (q % 8 === 6 ? 12 : 0)]);
+    if (R.st.BP === "roll") for (let q = 0; q < 16; q++) if (q % 4 && q < mute) bassEv.push([pos(gb, q), T.bassM(c4)]);
+    if (mute < 16) bassEv.push([pos(gb, mute), null]);
+   }
+   // snare
+   for (const q of snp[c4 % snp.length]) if (q < mute){ const tt = pos(gb, q), g = R.st.S === "dembow" && (q === 6 || q === 14) ? .5 : 1;
+    if (sn === "clap") hit("clap", () => clap(rnd), "snare", tt, g); else hit("sn", () => snare(kit, rnd), "snare", tt, g); if (R.st.c === "lat" && R.st.S !== "dembow") hit("rim", () => rim(rnd), "perc", tt, .6); }
+   // hi-hat
+   let hs = R.st.H; if (hs === "trap") hs = "e8"; if (ch && R.X.has("hat2") && (hs === "e8" || hs === "trip")) hs = "s16"; if (R.e <= 1 && hs === "s16") hs = "e8";
+   let hh = [];
+   if (hs === "e8") hh = [0,2,4,6,8,10,12,14].map(q => [q, q % 4 ? .75 : 1]);
+   else if (hs === "s16") hh = [...Array(16).keys()].map(q => [q, q % 4 === 0 ? 1 : q % 2 ? .5 : .7]);
+   else if (hs === "trip") hh = [0,2,3,6,8,10,11,14].map((q, i) => [q, i % 3 ? .6 : .9]);
+   else if (hs === "off") hh = [2,6,10,14].map(q => [q, 1]);
+   else if (hs === "shaker") hh = [...Array(16).keys()].map(q => [q, q % 2 ? 1 : .55]);
+   const rolls = (R.st.H === "trap" || R.st.H === "trip" || R.e >= 4) && hs !== "shaker" && hs !== "off" && hs !== "none" && R.e >= 3 && (c4 === 1 || c4 === 3);
+   if (rolls){ hh = hh.filter(([q]) => q < 12); hh.push(...(c4 === 1 ? [0,1,2,3,4,5].map(i => [12 + i * 4 / 6, .55 + .09 * i]) : [0,1,2,3,4,5,6,7].map(i => [12 + i * .5, .45 + .07 * i]))); }
+   for (const [q, g] of hh) if (q < mute){ if (hs === "shaker") hit("shk", () => shaker(rnd), "hats", pos(gb, q), g); else if (hs === "off") hit("oh", () => hat(rnd, .12, .4), "hats", pos(gb, q), .8); else { const k = Math.floor(rnd() * 3); hit(`h${k}`, () => hat(rnd), "hats", pos(gb, q), g * (.85 + rnd() * .15)); } }
+   if (ch && hs !== "shaker" && hs !== "off" && b % 2 === 0 && 14 < mute) hit("oh", () => hat(rnd, .17, .5), "hats", pos(gb, 14), .55);
+   // perküsyon
+   for (const pk of R.st.P){
+    if (pk === "darbuka") [[0,"doum",1],[2,"tek",.8],[6,"tek",.8],[8,"doum",.9],[12,"tek",.8],[14,"tek",.45],[15,"tek",.4]].forEach(([q, k, g]) => { if (q < mute) hit(k, () => k === "doum" ? tonehit(95, .3, .14, .3, rnd) : tek(rnd), "perc", pos(gb, q), g); });
+    if (pk === "conga") [[2,0],[5,1],[9,0],[13,1]].forEach(([q, w]) => { if (q < mute) hit(`cg${w}`, () => tonehit(w ? 330 : 220, .4, .09, 0, rnd, .3), "perc", pos(gb, q), .7); });
+    if (pk === "shaker" && hs !== "shaker") for (let q = 0; q < 16; q++) if (q < mute) hit("shk", () => shaker(rnd), "perc", pos(gb, q), q % 2 ? .5 : .3);
+    if (pk === "tef") [4,12].forEach(q => { if (q < mute) hit("tef", () => tef(rnd), "perc", pos(gb, q), .8); });
+    if (pk === "rim") [3,7,11,14].forEach(q => { if (q < mute) hit("rim", () => rim(rnd), "perc", pos(gb, q), .5); });
+    if (pk === "tom") [[0,1],[7,.6],[10,.8],[14,.5]].forEach(([q, g]) => { if (q < mute && (c4 % 2 || q === 0)) hit("tom", () => tonehit(80, .5, .45, .4, rnd, 1.2), "perc", pos(gb, q), g); });
+   }
+  }
+  b0 += nb;
+  await onProg(.05 + .35 * (si + 1) / struct.length, "Sesler hazırlanıyor");
+ }
+ // son vuruş
+ const tEnd = pos(b0, 0);
+ if (R.st.K !== "none"){ hit(`k${kit}`, () => kick(kit, rnd), "kick", tEnd); kickT.push(tEnd); }
+ hit("crash", () => crash(rnd), "fx", tEnd, .7);
+ if (R.bassT !== "none") bassEv.push([tEnd, T.bassM(0)]);
+ // bas (monofonik)
+ bassEv.sort((a, b) => a[0] - b[0]);
+ const tail = [.35, .5, .8, 1.1, 1.5, 2.0][R.bassLv], cap = R.bassT.startsWith("808") ? Math.max(.6, tail * 1.5) : .9;
+ let prev = null;
+ bassEv.forEach(([t, m], i) => { if (m == null){ prev = null; return; } const nt = bassEv[i + 1] ? bassEv[i + 1][0] : t + 3; const L = Math.round(Math.min(nt - t, cap) * 20) / 20;
+  let f = hz(m), type = R.bassT; if (type === "synth" || type === "log") f *= 2; if ((type === "sub" || type === "reese") && f < 40) f *= 2;
+  const gl = type === "808" && prev != null && prev !== m && rnd() < R.glide ? prev : null;
+  hit(`b${type}${m}${gl}${L}`, () => bass(type, f, L, gl ? hz(gl) : 0, R.drive, tail), "bass", t);
+  if (R.bassLv >= 3 && type !== "sub") hit(`sb${m}${L}`, () => bass("sub", hz(m) < 30 ? hz(m) * 2 : hz(m), L, 0, 1, tail), "bass", t, .5);
+  prev = m; });
+ // sidechain
+ const sc = (g, depth, tau) => { if (depth <= 0) return; for (const t of kickT){ g.gain.setTargetAtTime(g.gain.value * (1 - depth), t, .003); g.gain.setTargetAtTime(g.gain.value, t + .01, tau); } };
+ sc(B.chords, R.pump, .09); sc(B.extra, R.pump, .09); if (R.bassT !== "log") sc(B.bass, .3, .04);
+ if (R.vinyl){ const n = Math.floor(total * SR), x = F32(n); for (let i = 0; i < n; i++){ if (rnd() < 25 / SR){ const a = (rnd() * .8 + .2) * (rnd() < .5 ? -1 : 1); for (let j = 0; j < 40 && i + j < n; j++) x[i + j] += a * Math.exp(-j / 6); } x[i] += (rnd() * 2 - 1) * .015; }
+  biq(biq(x, "hp", 800), "lp", 9000); const b = ctx.createBuffer(2, n, SR); b.copyToChannel(x, 0); b.copyToChannel(x, 1); const src = ctx.createBufferSource(); src.buffer = b; const g = ctx.createGain(); g.gain.value = .5; src.connect(g); g.connect(B.fx); src.start(0); }
+ if (R.tape){ const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 8500; comp.disconnect(); comp.connect(lp); lp.connect(ctx.destination); }
+ await onProg(.42, "Mikslenip render ediliyor");
+ // ilerleme için ara duraklar
+ const step2 = total / 10; for (let k = 1; k < 10; k++){ try { ctx.suspend(k * step2).then(() => { onProg(.42 + .5 * k / 10, "Render"); ctx.resume(); }).catch(() => {}); } catch(e){} }
+ const out = await ctx.startRendering();
+ await onProg(.94, "Mastering");
+ // master: çıkış sönümü, ses yüksekliği, yumuşak limiter
+ const L = out.getChannelData(0), Rr = out.getChannelData(1), n = L.length;
+ const oSec = secs.find(x => x.sec === "O");
+ if (oSec){ const a = Math.floor(oSec.t * SR), e = Math.min(n, Math.floor((oSec.end + 2) * SR)); for (let i = a; i < n; i++){ const g = i < e ? Math.pow(1 - (i - a) / (e - a), 1.5) : 0; L[i] *= g; Rr[i] *= g; } }
+ const blk = SR * .4, rms = []; for (let i = 0; i + blk < n; i += blk){ let s2 = 0; for (let j = i; j < i + blk; j += 4) s2 += L[j] * L[j] + Rr[j] * Rr[j]; rms.push(s2 / (blk / 2)); }
+ rms.sort((a, b) => b - a); const top = rms.slice(0, Math.max(1, Math.floor(rms.length * .6))); const cur = 10 * Math.log10(top.reduce((a, b) => a + b, 0) / top.length + 1e-12);
+ const gain = Math.pow(10, (R.loud - 1.5 - cur) / 20), th = .72, ceil = .89;
+ const lim = v => { v *= gain; const a = Math.abs(v); if (a <= th) return v; return Math.sign(v) * (th + (1 - th) * Math.tanh((a - th) / (1 - th))); };
+ let pk = 0; for (let i = 0; i < n; i++){ L[i] = lim(L[i]); Rr[i] = lim(Rr[i]); pk = Math.max(pk, Math.abs(L[i]), Math.abs(Rr[i])); }
+ if (pk > ceil){ const g = ceil / pk; for (let i = 0; i < n; i++){ L[i] *= g; Rr[i] *= g; } }
+ const cut = Math.min(n, Math.floor((tEnd + 3) * SR));
+ return {L: L.subarray(0, cut), R: Rr.subarray(0, cut), secs, R_: R, dur: cut / SR, sounds: made};
+}
+
+// ---------------- WAV + ZIP
+function wav(L, R){ const n = L.length, b = new ArrayBuffer(44 + n * 4), v = new DataView(b); const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+ w(0, "RIFF"); v.setUint32(4, 36 + n * 4, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, SR, true); v.setUint32(28, SR * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 4, true);
+ let o = 44; for (let i = 0; i < n; i++){ v.setInt16(o, Math.max(-1, Math.min(1, L[i])) * 32767, true); v.setInt16(o + 2, Math.max(-1, Math.min(1, R[i])) * 32767, true); o += 4; } return new Uint8Array(b); }
+const CRC = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++){ let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return d => { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = t[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }; })();
+function zip(name, data){ const nm = new TextEncoder().encode(name), crc = CRC(data), lh = new DataView(new ArrayBuffer(30)), cd = new DataView(new ArrayBuffer(46)), ed = new DataView(new ArrayBuffer(22));
+ lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nm.length, true);
+ cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint32(16, crc, true); cd.setUint32(20, data.length, true); cd.setUint32(24, data.length, true); cd.setUint16(28, nm.length, true);
+ const off = 30 + nm.length + data.length; ed.setUint32(0, 0x06054b50, true); ed.setUint16(8, 1, true); ed.setUint16(10, 1, true); ed.setUint32(12, 46 + nm.length, true); ed.setUint32(16, off, true);
+ return new Blob([lh.buffer, nm, data, cd.buffer, nm, ed.buffer], {type: "application/zip"}); }
+
+// ---------------- arayüz
+const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+const press = (el, on) => el.setAttribute("aria-pressed", on ? "true" : "false");
+function save(){ LS.set("doruk_s", S); }
+function drawTabs(){ $("tabs").innerHTML = CATS.map(([k, n, c]) => `<button class="tab" data-c="${k}" style="--c:var(${c})" aria-pressed="${k === cat}">${n}</button>`).join(""); }
+function drawPads(){ const c = CATS.find(x => x[0] === cat)[2];
+ $("pads").innerHTML = Object.entries(ST).filter(([, v]) => v.c === cat).map(([k, v]) => `<button class="pad" data-s="${k}" style="--c:var(${c})" aria-pressed="${k === S.style}"><b>${v.n}</b><span>${v.bpm} BPM · ${v.d.split(",")[0]}</span></button>`).join("");
+ $("desc").textContent = ST[S.style].n + ": " + ST[S.style].d; }
+function drawMoods(){ $("moods").innerHTML = MOODS.map(([k, n]) => `<button class="pill" data-m="${k}" aria-pressed="${k === S.mood}">${n}</button>`).join(""); }
+function drawEnergy(){ $("energy").innerHTML = [1,2,3,4,5].map(v => `<button class="pill" data-e="${v}" aria-pressed="${v === S.energy}" aria-label="Enerji ${v}">${v}</button>`).join(""); $("enx").textContent = ENX[S.energy - 1]; }
+function drawLens(){ const R = resolve(S); $("lens").innerHTML = LENS.map(([k, n, st]) => { const bars = parseStruct(st).reduce((a, b) => a + b[1], 0); return `<button class="pill" data-l="${k}" aria-pressed="${k === S.len}">${n} · ${fmt(bars * 240 / R.bpm)}</button>`; }).join(""); }
+function drawBass(){ const R = resolve(S), b = $("bass"); b.value = R.bassLv; b.style.setProperty("--p", R.bassLv * 20 + "%"); $("bassx").textContent = BASSX[R.bassLv]; }
+function drawMeta(){ const R = resolve(S); $("now").textContent = `${R.st.n} · ${MOODS.find(m => m[0] === S.mood)[1]}`;
+ $("meta").textContent = `${R.bpm} BPM · ${R.key} ${SCALES[R.sc][0]} · ${INST[R.lead] || "melodisiz"} · ${BASST[R.bassT]}`; if (!result) drawStrip(); }
+function opts(id, map, val){ $(id).innerHTML = `<option value="oto">Otomatik</option>` + Object.entries(map).map(([k, v]) => `<option value="${k}">${v}</option>`).join(""); $(id).value = val; }
+function drawDetails(){ const d = S.d;
+ $("d_key").innerHTML = `<option value="oto">Otomatik</option>` + NOTES.map((n, i) => `<option value="${n}">${n} (${NTR[i]})</option>`).join(""); $("d_key").value = d.key;
+ $("d_bpm").value = d.bpm; $("d_bpmx").textContent = d.bpm ? (d.bpm + 59) + " BPM" : "Otomatik"; $("d_bpm").style.setProperty("--p", d.bpm / 1.4 + "%");
+ opts("d_kit", KITS, d.kit); opts("d_bassT", BASST, d.bassT); opts("d_lead", {...INST, none: "Yok"}, d.lead);
+ opts("d_ltype", {motif: "Motif (akılda kalan)", arp: "Arpej", ost: "Ostinato", long: "Uzun notalar"}, d.ltype); opts("d_chord", CHI, d.chord);
+ opts("d_rev", {dry: "Kuru", normal: "Normal", wide: "Geniş"}, d.rev); opts("d_pump", {"0": "Yok", ".35": "Hafif", ".75": "Belirgin"}, d.pump);
+ const R = resolve(S); $("o_vinyl").checked = R.vinyl; $("o_tape").checked = R.tape; $("o_sweep").checked = d.sweep; $("o_roll").checked = d.roll;
+ $("mix").innerHTML = [["drums","Davul"],["bass","Bas"],["chords","Akorlar"],["lead","Melodi"],["fx","Efektler"]].map(([k, n]) => `<div class="f"><label for="m_${k}">${n}</label><div class="lvl"><input type="range" id="m_${k}" data-mix="${k}" min="-12" max="6" step="1" value="${d.mix[k]}" style="--p:${(d.mix[k] + 12) / 18 * 100}%"><output>${d.mix[k] > 0 ? "+" : ""}${d.mix[k]} dB</output></div></div>`).join("");
+ drawFavs(); }
+function drawFavs(){ const f = LS.get("doruk_f") || []; $("favs").innerHTML = f.length ? f.map((x, i) => `<span class="fav"><button data-fl="${i}">${x.name}</button><button data-fd="${i}" aria-label="Sil">Sil</button></span>`).join("") : `<span class="hint">Henüz favori yok.</span>`; }
+function drawAll(){ drawTabs(); drawPads(); drawMoods(); drawEnergy(); drawLens(); drawBass(); drawDetails(); drawMeta(); }
+
+// şarkı şeridi
+const sv = $("wave");
+function drawStrip(){ const W = sv.clientWidth, H = sv.clientHeight; if (!W) return;
+ let secs, dur, peaks = null;
+ if (result){ secs = result.secs; dur = result.dur; peaks = result.peaks; }
+ else { const R = resolve(S), bar = 240 / R.bpm; let t = 0; secs = parseStruct(R.struct).map(([s, n]) => { const o = {sec: s, t, end: t + n * bar}; t += n * bar; return o; }); dur = t + 3; }
+ const x = t => t / dur * W;
+ let h = secs.map(s => `<rect x="${x(s.t) + 1}" y="0" width="${Math.max(0, x(s.end) - x(s.t) - 2)}" height="${H}" fill="${SECC[s.sec]}" opacity="${result ? .35 : .55}"/>` + (x(s.end) - x(s.t) > 54 ? `<text x="${x(s.t) + 8}" y="20" fill="#fff" font-size="13" font-weight="700" font-family="Archivo,sans-serif">${SECN[s.sec]}</text>` : "")).join("");
+ if (peaks){ const cols = Math.min(peaks.length, Math.floor(W / 3)), bw = W / cols, mid = H / 2 + 8;
+  for (let i = 0; i < cols; i++){ const p = peaks[Math.floor(i * peaks.length / cols)], hh = Math.max(1, p * (H - 34) / 2), t = i / cols * dur, sc = secs.find(s => t >= s.t && t < s.end);
+   h += `<rect x="${(i * bw).toFixed(1)}" y="${(mid - hh).toFixed(1)}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${(2 * hh).toFixed(1)}" fill="${sc ? SECC[sc.sec] : "#fff"}"/>`; } }
+ sv.innerHTML = h; }
+const ro = new ResizeObserver(drawStrip); ro.observe(sv);
+
+// çalma
+const aud = $("aud");
+let raf = 0;
+function tick(){ const d = result ? result.dur : 1; $("ph").style.transform = `translateX(${aud.currentTime / d * sv.clientWidth}px)`; $("tm").textContent = `${fmt(aud.currentTime)} / ${fmt(d)}`; if (!aud.paused) raf = requestAnimationFrame(tick); }
+function setPlay(on){ const t = on ? "Durdur" : "Çal"; $("ptx").textContent = t; $("play2").textContent = t; $("pico").innerHTML = on ? `<path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/>` : `<path d="M7 4v16l13-8z" fill="currentColor"/>`; }
+aud.addEventListener("play", () => { setPlay(true); tick(); });
+aud.addEventListener("pause", () => { setPlay(false); cancelAnimationFrame(raf); tick(); });
+aud.addEventListener("ended", () => { setPlay(false); });
+function toggle(){ if (!result) return; if (aud.paused) aud.play().catch(() => { $("msg").textContent = "Dinlemek için Çal'a dokun"; }); else aud.pause(); }
+$("strip").addEventListener("click", e => { if (!result) return; const r = $("strip").getBoundingClientRect(); aud.currentTime = (e.clientX - r.left) / r.width * result.dur; tick(); });
+$("strip").addEventListener("keydown", e => { if (!result) return; if (e.key === "ArrowRight") aud.currentTime += 5; if (e.key === "ArrowLeft") aud.currentTime -= 5; if (e.key === " "){ e.preventDefault(); toggle(); } tick(); });
+
+async function generate(){
+ if (busy) return; busy = true; aud.pause();
+ // iOS: sesi dokunuşla aç (sessiz kısa çalma), sonra render
+ try { aud.muted = true; aud.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA="; aud.play().catch(() => {}); } catch(e){}
+ const btns = ["gen", "gen2"].map($); btns.forEach(b => b.disabled = true);
+ const prog = $("prog"), msg = $("msg"); const t0 = performance.now();
+ try {
+  result = null; drawStrip();
+  const r = await render(S, (p, m) => { prog.style.width = (p * 100).toFixed(0) + "%"; msg.textContent = m + "…"; return new Promise(res => setTimeout(res, 0)); });
+  const cols = 1200, peaks = new Float32Array(cols), per = Math.floor(r.L.length / cols);
+  for (let i = 0; i < cols; i++){ let m = 0; for (let j = i * per; j < (i + 1) * per; j += 8) m = Math.max(m, Math.abs(r.L[j]), Math.abs(r.R[j])); peaks[i] = m; }
+  r.peaks = peaks; r.wav = wav(r.L, r.R); result = r;
+  const url = URL.createObjectURL(new Blob([r.wav], {type: "audio/wav"}));
+  aud.muted = false; aud.src = url; aud.load();
+  prog.style.width = "100%"; msg.textContent = `Hazır · ${((performance.now() - t0) / 1000).toFixed(1)} sn'de üretildi`;
+  ["play", "play2"].forEach(i => $(i).disabled = false); drawStrip(); tick();
+  aud.play().catch(() => { msg.textContent = "Hazır · dinlemek için Çal'a dokun"; });
+  $("dl").hidden = false;
+  window.__last = {dur: r.dur, sounds: r.sounds, bpm: r.R_.bpm, secs: r.secs.length};
+ } catch (e){ msg.textContent = "Bir hata oldu: " + (e && e.message ? e.message : e); console.error(e); }
+ btns.forEach(b => b.disabled = false); busy = false;
+}
+
+// olaylar
+document.addEventListener("click", e => { const t = e.target.closest("button"); if (!t) return;
+ if (t.dataset.c){ cat = t.dataset.c; drawTabs(); drawPads(); }
+ else if (t.dataset.s){ S.style = t.dataset.s; S.bass = null; S.seed = 1; drawPads(); drawBass(); drawLens(); drawDetails(); drawMeta(); save(); }
+ else if (t.dataset.m){ S.mood = t.dataset.m; drawMoods(); drawLens(); drawMeta(); save(); }
+ else if (t.dataset.e){ S.energy = +t.dataset.e; drawEnergy(); drawLens(); drawMeta(); save(); }
+ else if (t.dataset.l){ S.len = t.dataset.l; drawLens(); drawMeta(); save(); }
+ else if (t.dataset.fl){ const f = (LS.get("doruk_f") || [])[+t.dataset.fl]; if (f){ S = JSON.parse(JSON.stringify(f.s)); cat = ST[S.style].c; drawAll(); save(); } }
+ else if (t.dataset.fd){ const f = LS.get("doruk_f") || []; f.splice(+t.dataset.fd, 1); LS.set("doruk_f", f); drawFavs(); }
+});
+$("gen").onclick = generate; $("gen2").onclick = generate; $("play").onclick = toggle; $("play2").onclick = toggle;
+$("vari").onclick = () => { S.seed++; save(); generate(); };
+$("surp").onclick = () => { const ks = Object.keys(ST); S.style = ks[Math.floor(Math.random() * ks.length)]; S.mood = MOODS[Math.floor(Math.random() * MOODS.length)][0]; S.energy = 2 + Math.floor(Math.random() * 4); S.bass = null; S.seed = 1 + Math.floor(Math.random() * 999); cat = ST[S.style].c; drawAll(); save(); generate(); };
+$("bass").oninput = e => { S.bass = +e.target.value; drawBass(); drawMeta(); save(); };
+$("d_bpm").oninput = e => { S.d.bpm = +e.target.value; $("d_bpmx").textContent = S.d.bpm ? (S.d.bpm + 59) + " BPM" : "Otomatik"; e.target.style.setProperty("--p", S.d.bpm / 1.4 + "%"); drawLens(); drawMeta(); save(); };
+for (const [id, k] of [["d_key","key"],["d_kit","kit"],["d_bassT","bassT"],["d_lead","lead"],["d_ltype","ltype"],["d_chord","chord"],["d_rev","rev"],["d_pump","pump"]]) $(id).onchange = e => { S.d[k] = e.target.value; drawMeta(); drawBass(); save(); };
+for (const [id, k] of [["o_vinyl","vinyl"],["o_tape","tape"],["o_sweep","sweep"],["o_roll","roll"]]) $(id).onchange = e => { S.d[k] = e.target.checked; save(); };
+$("mix").addEventListener("input", e => { const k = e.target.dataset.mix; if (!k) return; S.d.mix[k] = +e.target.value; e.target.style.setProperty("--p", (S.d.mix[k] + 12) / 18 * 100 + "%"); e.target.nextElementSibling.textContent = (S.d.mix[k] > 0 ? "+" : "") + S.d.mix[k] + " dB"; save(); });
+$("favsave").onclick = () => { const f = LS.get("doruk_f") || []; const R = resolve(S); f.unshift({name: `${R.st.n} · ${MOODS.find(m => m[0] === S.mood)[1]} · ${R.bpm}`, s: JSON.parse(JSON.stringify(S))}); LS.set("doruk_f", f.slice(0, 12)); drawFavs(); };
+$("reset").onclick = () => { S.d = JSON.parse(JSON.stringify(DEF.d)); drawDetails(); drawMeta(); drawBass(); save(); };
+
+// indirme (ZIP içinde WAV)
+let dlNS = null;
+$("dl").onclick = async () => { if (!result) return;
+ if (!dlNS){ const R = result.R_, nm = `DorukStudio_${R.st.n.replace(/[^A-Za-z0-9]+/g, "_")}_${R.bpm}bpm_v${S.seed}.wav`;
+  const a = document.createElement("a"); a.href = aud.src; a.download = nm; document.body.appendChild(a); a.click(); a.remove();
+  $("msg").textContent = "İndirildi: " + nm + " (Dosyalar → İndirilenler)"; return; } const R = result.R_, nm = `DorukStudio_${R.st.n.replace(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşü]+/g, "_")}_${R.bpm}bpm_v${S.seed}`;
+ try { await dlNS.save({filename: nm + ".zip", data: zip(nm + ".wav", result.wav)}); $("msg").textContent = "Kaydedildi: " + nm + ".zip"; }
+ catch (e){ $("msg").textContent = e && e.code === "declined" ? "İndirme iptal edildi" : "İndirilemedi (" + (e && e.code || "hata") + ")"; } };
+
+// başlat
+const boot = data => { const st = data && data.S || LS.get("doruk_s"); if (st && ST[st.style]){ S = Object.assign(JSON.parse(JSON.stringify(DEF)), st); S.d = Object.assign(JSON.parse(JSON.stringify(DEF.d)), st.d || {}); S.d.mix = Object.assign({...DEF.d.mix}, (st.d || {}).mix || {}); }
+ cat = ST[S.style].c; drawAll(); };
+window.claude?.hot?.snapshot?.(() => ({S}));
+if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
+(async () => { try { dlNS = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch(e){ dlNS = null; } if (dlNS && result) $("dl").hidden = false; })();
+const standalone = window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+if (isIOS && !standalone && !LS.get("doruk_tip")) $("tip").hidden = false;
+$("tipx").onclick = () => { $("tip").hidden = true; LS.set("doruk_tip", 1); };
+$("share").onclick = async () => { const url = location.href.split("#")[0];
+ try { if (navigator.share) { await navigator.share({title: "DorukStudio", text: "Telefonunda beat ve müzik üret:", url}); return; } } catch(e){ return; }
+ try { await navigator.clipboard.writeText(url); $("share").textContent = "Link kopyalandı"; } catch(e){ $("share").textContent = url; } };
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
+window.__dorukRender = (s) => render(s, () => Promise.resolve());
+window.__dorukS = () => S; window.__ST = ST;
+}
+</script>
+</body>
+</html>
